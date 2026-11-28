@@ -1,0 +1,165 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Projects\\payflow-lab\\backend\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Program Files\\dotnet\\sdk\\9.0.304\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.TargetFrameworkInference.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{36200E12-477A-89D9-C978-EC7EA102F4EF}|src\\PayFlowLab.Api\\PayFlowLab.Api.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.api\\endpoints\\healthendpoints.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{36200E12-477A-89D9-C978-EC7EA102F4EF}|src\\PayFlowLab.Api\\PayFlowLab.Api.csproj|solutionrelative:src\\payflowlab.api\\endpoints\\healthendpoints.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{36200E12-477A-89D9-C978-EC7EA102F4EF}|src\\PayFlowLab.Api\\PayFlowLab.Api.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{36200E12-477A-89D9-C978-EC7EA102F4EF}|src\\PayFlowLab.Api\\PayFlowLab.Api.csproj|solutionrelative:src\\payflowlab.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5012F568-4D16-07AC-5E11-7D634B3BFC5B}|src\\PayFlowLab.Infrastructure\\PayFlowLab.Infrastructure.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.infrastructure\\persistence\\payflowlabdbcontextfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5012F568-4D16-07AC-5E11-7D634B3BFC5B}|src\\PayFlowLab.Infrastructure\\PayFlowLab.Infrastructure.csproj|solutionrelative:src\\payflowlab.infrastructure\\persistence\\payflowlabdbcontextfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5012F568-4D16-07AC-5E11-7D634B3BFC5B}|src\\PayFlowLab.Infrastructure\\PayFlowLab.Infrastructure.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.infrastructure\\persistence\\payflowlabdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5012F568-4D16-07AC-5E11-7D634B3BFC5B}|src\\PayFlowLab.Infrastructure\\PayFlowLab.Infrastructure.csproj|solutionrelative:src\\payflowlab.infrastructure\\persistence\\payflowlabdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5012F568-4D16-07AC-5E11-7D634B3BFC5B}|src\\PayFlowLab.Infrastructure\\PayFlowLab.Infrastructure.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.infrastructure\\dependencyinjection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5012F568-4D16-07AC-5E11-7D634B3BFC5B}|src\\PayFlowLab.Infrastructure\\PayFlowLab.Infrastructure.csproj|solutionrelative:src\\payflowlab.infrastructure\\dependencyinjection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0D495B64-CEF6-B5ED-8325-EE20849749B9}|src\\PayFlowLab.Application\\PayFlowLab.Application.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.application\\dependencyinjection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0D495B64-CEF6-B5ED-8325-EE20849749B9}|src\\PayFlowLab.Application\\PayFlowLab.Application.csproj|solutionrelative:src\\payflowlab.application\\dependencyinjection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{36200E12-477A-89D9-C978-EC7EA102F4EF}|src\\PayFlowLab.Api\\PayFlowLab.Api.csproj|d:\\projects\\payflow-lab\\backend\\src\\payflowlab.api\\middleware\\globalexceptionhandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{36200E12-477A-89D9-C978-EC7EA102F4EF}|src\\PayFlowLab.Api\\PayFlowLab.Api.csproj|solutionrelative:src\\payflowlab.api\\middleware\\globalexceptionhandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Microsoft.NET.TargetFrameworkInference.targets",
+              "DocumentMoniker": "C:\\Program Files\\dotnet\\sdk\\9.0.304\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.TargetFrameworkInference.targets",
+              "ToolTip": "C:\\Program Files\\dotnet\\sdk\\9.0.304\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.TargetFrameworkInference.targets",
+              "ViewState": "AgIAAJwAAAAAAAAAAAAAAKgAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
+              "WhenOpened": "2026-11-28T19:55:32.394Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PayFlowLabDbContextFactory.cs",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContextFactory.cs",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContextFactory.cs",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContextFactory.cs",
+              "RelativeToolTip": "src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContextFactory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T19:55:32.479Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "PayFlowLabDbContext.cs",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContext.cs",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContext.cs",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContext.cs",
+              "RelativeToolTip": "src\\PayFlowLab.Infrastructure\\Persistence\\PayFlowLabDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T19:55:33.153Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "DependencyInjection.cs",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Infrastructure\\DependencyInjection.cs",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Infrastructure\\DependencyInjection.cs",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Infrastructure\\DependencyInjection.cs",
+              "RelativeToolTip": "src\\PayFlowLab.Infrastructure\\DependencyInjection.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T19:55:33.17Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "DependencyInjection.cs",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Application\\DependencyInjection.cs",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Application\\DependencyInjection.cs",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Application\\DependencyInjection.cs",
+              "RelativeToolTip": "src\\PayFlowLab.Application\\DependencyInjection.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T19:55:33.182Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Api\\appsettings.json",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Api\\appsettings.json",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Api\\appsettings.json",
+              "RelativeToolTip": "src\\PayFlowLab.Api\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-28T19:55:33.196Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "HealthEndpoints.cs",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Api\\Endpoints\\HealthEndpoints.cs",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Api\\Endpoints\\HealthEndpoints.cs",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Api\\Endpoints\\HealthEndpoints.cs",
+              "RelativeToolTip": "src\\PayFlowLab.Api\\Endpoints\\HealthEndpoints.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T19:55:33.251Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "GlobalExceptionHandler.cs",
+              "DocumentMoniker": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Api\\Middleware\\GlobalExceptionHandler.cs",
+              "RelativeDocumentMoniker": "src\\PayFlowLab.Api\\Middleware\\GlobalExceptionHandler.cs",
+              "ToolTip": "D:\\Projects\\payflow-lab\\backend\\src\\PayFlowLab.Api\\Middleware\\GlobalExceptionHandler.cs",
+              "RelativeToolTip": "src\\PayFlowLab.Api\\Middleware\\GlobalExceptionHandler.cs",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAxwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T19:55:33.26Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
