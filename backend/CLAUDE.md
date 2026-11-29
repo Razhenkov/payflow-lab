@@ -263,3 +263,58 @@ After implementing:
 5. Report changed files and test results.
 
 Do not modify frontend files unless explicitly requested.
+
+
+
+## API Architecture – ASP.NET Core Minimal APIs
+
+The backend must use ASP.NET Core Minimal APIs.
+
+Follow a thin API / rich Application architecture.
+
+### API Layer Rules
+
+- Use Minimal APIs instead of MVC controllers.
+- Keep endpoint handlers extremely thin.
+- Organize endpoints by feature using extension methods.
+- Map endpoint groups using `MapGroup`.
+- Use dependency injection to invoke Application use cases.
+- API endpoints must not contain business logic or transaction-processing workflows.
+- API endpoints must not access Entity Framework Core DbContext directly.
+- Keep HTTP-specific concerns in the API layer.
+- Use CancellationToken in asynchronous endpoint operations.
+- Configure OpenAPI documentation.
+
+### Application Layer Rules
+
+- All application use cases and business workflows belong in PayFlowLab.Application.
+- Organize Application code by feature.
+- Use clear use-case interfaces and implementations.
+- Application orchestrates Domain behavior and Infrastructure abstractions.
+- Application must not depend on the API or Infrastructure projects.
+- Define abstractions for persistence and external integrations in Application where appropriate.
+- Implement validation and application-level error handling.
+
+### Domain Layer Rules
+
+- Domain contains entities, value objects, enums, domain events, and business invariants.
+- Domain must remain independent of ASP.NET Core, EF Core, and other infrastructure frameworks.
+- Business rules must be enforced by the Domain model where appropriate.
+
+### Endpoint Design
+
+Each feature should expose its endpoints through a dedicated extension class.
+
+Example:
+- MerchantEndpoints
+- TerminalEndpoints
+- CardEndpoints
+- TransactionEndpoints
+- AcquirerScenarioEndpoints
+
+Endpoint handlers should only:
+1. Receive and bind HTTP requests.
+2. Invoke the appropriate Application use case.
+3. Map the application result to an HTTP response.
+
+Do not implement transaction processing, acquirer simulation, validation workflows, or business decisions inside endpoint handlers.
