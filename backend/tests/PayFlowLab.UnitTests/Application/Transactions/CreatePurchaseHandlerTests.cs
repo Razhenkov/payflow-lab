@@ -1,0 +1,232 @@
+using PayFlowLab.Application.Common;
+using PayFlowLab.Application.Transactions;
+using PayFlowLab.Application.Transactions.Abstractions;
+using PayFlowLab.Application.Transactions.CreatePurchase;
+using PayFlowLab.Domain.Transactions;
+using PayFlowLab.Infrastructure.Transactions;
+using PayFlowLab.UnitTests.TestDoubles;
+
+namespace PayFlowLab.UnitTests.Application.Transactions;
+
+public class CreatePurchaseHandlerTests
+{
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    private readonly FakeAcquirerGateway _gateway = new();
+    private readonly InMemoryTransactionRepository _repository = new();
+    private readonly FakeTimeProvider _time = new();
+    private readonly CreatePurchaseHandler _handler;
+
+    public CreatePurchaseHandlerTests()
+    {
+        var options = new TransactionProcessingOptions
+        {
+            AcquirerTimeoutSeconds = (int)Timeout.TotalSeconds,
+            SimulatorBinPrefixes = [TestData.SimulatorBin]
+        };
+
+        _handler = new CreatePurchaseHandler(
+            _repository, _gateway, new CreatePurchaseValidator(options), options, _time);
+    }
+
+    private static CreatePurchaseCommand Command(string? idempotencyKey = null, decimal amount = 25.50m) =>
+        new("MERCH-001", "TERM-0001", amount, "eur", TestData.SimulatorPan, " ORDER-1 ", idempotencyKey);
+
+    [Fact]
+    public async Task Approved_ReturnsApprovedTransactionAndPersistsIt()
+    {
+        var result = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.False(result.Value.WasReplayed);
+
+        var dto = result.Value.Transaction;
+        Assert.Equal(TransactionStatus.Approved, dto.Status);
+        Assert.Equal(ProcessingOutcome.Completed, dto.ProcessingOutcome);
+        Assert.Equal("00", dto.AcquirerResponse!.ResponseCode);
+        Assert.Equal("ABC123", dto.AcquirerResponse.AuthorizationCode);
+        Assert.Equal(25.50m, dto.Amount);
+        Assert.Equal("EUR", dto.Currency);
+        Assert.Equal("ORDER-1", dto.MerchantReference);
+        Assert.Equal("999999******7893", dto.MaskedPan);
+        Assert.True(dto.Simulated);
+        Assert.Equal(TestData.Now, dto.CreatedAtUtc);
+        Assert.Equal(
+            [
+                TransactionEventType.TransactionCreated,
+                TransactionEventType.AuthorizationRequested,
+                TransactionEventType.AcquirerResponseReceived,
+                TransactionEventType.TransactionApproved
+            ],
+            dto.Events.Select(e => e.Type));
+
+        var stored = await _repository.GetByIdAsync(dto.Id, CancellationToken.None);
+        Assert.Equal(TransactionStatus.Approved, stored!.Status);
+    }
+
+    [Fact]
+    public async Task Gateway_ReceivesMaskedPanOnly()
+    {
+        await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        var request = _gateway.LastRequest!;
+        Assert.Equal("999999******7893", request.MaskedPan);
+        Assert.Equal(25.50m, request.Amount);
+        Assert.Equal("EUR", request.Currency);
+    }
+
+    [Fact]
+    public async Task Declined_ReturnsDeclinedTransaction()
+    {
+        _gateway.Behavior = (_, _) => Task.FromResult(FakeAcquirerGateway.Decline());
+
+        var result = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        var dto = result.Value!.Transaction;
+        Assert.Equal(TransactionStatus.Declined, dto.Status);
+        Assert.Equal(ProcessingOutcome.Completed, dto.ProcessingOutcome);
+        Assert.Equal("51", dto.AcquirerResponse!.ResponseCode);
+        Assert.Null(dto.AcquirerResponse.AuthorizationCode);
+    }
+
+    [Fact]
+    public async Task GatewayDoesNotRespond_TimesOutAfterConfiguredTimeout()
+    {
+        _gateway.Behavior = FakeAcquirerGateway.Hang;
+
+        var handling = _handler.HandleAsync(Command(), CancellationToken.None);
+        await _gateway.Called;
+
+        _time.Advance(Timeout - TimeSpan.FromMilliseconds(1));
+        Assert.False(handling.IsCompleted);
+
+        _time.Advance(TimeSpan.FromMilliseconds(1));
+        var result = await handling;
+
+        var dto = result.Value!.Transaction;
+        Assert.Equal(TransactionStatus.TimedOut, dto.Status);
+        Assert.Equal(ProcessingOutcome.Timeout, dto.ProcessingOutcome);
+        Assert.Null(dto.AcquirerResponse);
+        Assert.Equal(TestData.Now + Timeout, dto.CompletedAtUtc);
+    }
+
+    [Fact]
+    public async Task GatewayIgnoresCancellation_StillTimesOut()
+    {
+        var neverCompletes = new TaskCompletionSource<AuthorizationResponse>();
+        _gateway.Behavior = (_, _) => neverCompletes.Task;
+
+        var handling = _handler.HandleAsync(Command(), CancellationToken.None);
+        await _gateway.Called;
+        _time.Advance(Timeout);
+        var result = await handling;
+
+        Assert.Equal(TransactionStatus.TimedOut, result.Value!.Transaction.Status);
+    }
+
+    [Fact]
+    public async Task CommunicationError_ReturnsFailedTransaction()
+    {
+        _gateway.Behavior = (_, _) => throw new AcquirerCommunicationException("Connection refused (simulated).");
+
+        var result = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        var dto = result.Value!.Transaction;
+        Assert.Equal(TransactionStatus.Failed, dto.Status);
+        Assert.Equal(ProcessingOutcome.CommunicationError, dto.ProcessingOutcome);
+        Assert.Null(dto.AcquirerResponse);
+        Assert.Contains("Connection refused (simulated).", dto.Events[^1].Description);
+    }
+
+    [Fact]
+    public async Task UnexpectedGatewayError_MarksFailedAndRethrows()
+    {
+        Guid? transactionId = null;
+        _gateway.Behavior = (request, _) =>
+        {
+            transactionId = request.TransactionId;
+            throw new InvalidOperationException("Bug.");
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _handler.HandleAsync(Command(), CancellationToken.None));
+
+        var stored = await _repository.GetByIdAsync(transactionId!.Value, CancellationToken.None);
+        Assert.Equal(TransactionStatus.Failed, stored!.Status);
+    }
+
+    [Fact]
+    public async Task CallerCancels_MarksFailedAndRethrows()
+    {
+        _gateway.Behavior = FakeAcquirerGateway.Hang;
+        using var cts = new CancellationTokenSource();
+
+        var handling = _handler.HandleAsync(Command(), cts.Token);
+        await _gateway.Called;
+        var transactionId = _gateway.LastRequest!.TransactionId;
+        await cts.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => handling);
+
+        var stored = await _repository.GetByIdAsync(transactionId, CancellationToken.None);
+        Assert.Equal(TransactionStatus.Failed, stored!.Status);
+        Assert.Equal(ProcessingOutcome.CommunicationError, stored.ProcessingOutcome);
+    }
+
+    [Fact]
+    public async Task InvalidCommand_ReturnsValidationErrorWithoutCallingGateway()
+    {
+        var result = await _handler.HandleAsync(
+            Command() with { CardNumber = TestData.NonSimulatorPan }, CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
+        Assert.Contains("cardNumber", result.Error.FieldErrors!.Keys);
+        Assert.Equal(0, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task SameIdempotencyKeyAndPayload_ReturnsOriginalWithoutReprocessing()
+    {
+        var first = await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+        var second = await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+
+        Assert.True(second.IsSuccess);
+        Assert.True(second.Value.WasReplayed);
+        Assert.Equal(first.Value!.Transaction.Id, second.Value.Transaction.Id);
+        Assert.Equal(1, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task SameIdempotencyKeyDifferentPayload_ReturnsConflict()
+    {
+        await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+
+        var result = await _handler.HandleAsync(Command("key-1", amount: 99m), CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Conflict, result.Error.Type);
+        Assert.Equal(1, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task SameIdempotencyKeyDifferentMerchant_IsIndependent()
+    {
+        await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+
+        var result = await _handler.HandleAsync(Command("key-1") with { MerchantId = "MERCH-002" }, CancellationToken.None);
+
+        Assert.False(result.Value!.WasReplayed);
+        Assert.Equal(2, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task NoIdempotencyKey_ProcessesEachRequest()
+    {
+        var first = await _handler.HandleAsync(Command(), CancellationToken.None);
+        var second = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        Assert.NotEqual(first.Value!.Transaction.Id, second.Value!.Transaction.Id);
+        Assert.Equal(2, _gateway.CallCount);
+    }
+}
