@@ -2,7 +2,7 @@
 # Task 002 – Basic Purchase Transaction Workflow
 
 **Task ID:** 002  
-**Status:** In Review  
+**Status:** Completed  
 **Priority:** High  
 **Area:** Backend  
 **Type:** Feature / Transaction Engine

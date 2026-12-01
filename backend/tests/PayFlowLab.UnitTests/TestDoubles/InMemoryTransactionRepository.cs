@@ -2,10 +2,10 @@ using System.Collections.Concurrent;
 using PayFlowLab.Application.Transactions.Abstractions;
 using PayFlowLab.Domain.Transactions;
 
-namespace PayFlowLab.Infrastructure.Transactions;
+namespace PayFlowLab.UnitTests.TestDoubles;
 
 /// <summary>
-/// Process-local, thread-safe transaction store used until EF Core persistence (Task 003).
+/// Process-local, thread-safe transaction store for unit tests (production uses EfTransactionRepository).
 /// Data is lost on restart. Aggregates are stored by reference.
 /// </summary>
 public sealed class InMemoryTransactionRepository : ITransactionRepository

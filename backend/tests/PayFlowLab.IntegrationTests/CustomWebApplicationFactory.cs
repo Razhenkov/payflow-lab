@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
+using PayFlowLab.IntegrationTests.Infrastructure;
 
 namespace PayFlowLab.IntegrationTests;
 
@@ -11,21 +11,18 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
     {
-        builder.ConfigureAppConfiguration((_, configBuilder) =>
+        // UseSetting (not ConfigureAppConfiguration) so the values are already visible while
+        // Program.cs registers services: AddInfrastructure reads the connection string eagerly.
+        // ConfigureAppConfiguration overrides are only applied when the app is built.
+
+        // Shared Testcontainers PostgreSQL instance. The host runs in Development, so
+        // startup also applies migrations (a no-op after the first run).
+        builder.UseSetting("ConnectionStrings:DefaultConnection", PostgresDatabase.ConnectionString);
+
+        foreach (var (key, value) in AdditionalSettings)
         {
-            var settings = new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:DefaultConnection"] =
-                    "Host=invalid-test-host;Port=5432;Database=payflowlab_test;Username=test;Password=test"
-            };
-
-            foreach (var (key, value) in AdditionalSettings)
-            {
-                settings[key] = value;
-            }
-
-            configBuilder.AddInMemoryCollection(settings);
-        });
+            builder.UseSetting(key, value);
+        }
     }
 }
 

@@ -30,7 +30,7 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
     [Fact]
     public async Task CreatePurchase_Approved_Returns201WithMaskedPanAndLocation()
     {
-        var response = await _client.PostAsJsonAsync("/api/transactions/purchases", PurchaseBody());
+        var response = await PostPurchaseAsync(_client, PurchaseBody());
         var raw = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -57,7 +57,7 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
     [Fact]
     public async Task CreatePurchase_InvalidInput_Returns400ValidationProblem()
     {
-        var response = await _client.PostAsJsonAsync("/api/transactions/purchases", new
+        var response = await PostPurchaseAsync(_client, new
         {
             merchantId = "",
             terminalId = "TERM-0001",
@@ -80,8 +80,7 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
     [Fact]
     public async Task CreatePurchase_NonSimulatorCard_Returns400WithoutEchoingCard()
     {
-        var response = await _client.PostAsJsonAsync(
-            "/api/transactions/purchases", PurchaseBody(cardNumber: NonSimulatorPan));
+        var response = await PostPurchaseAsync(_client, PurchaseBody(cardNumber: NonSimulatorPan));
         var raw = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -141,10 +140,41 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
         Assert.True(problem.GetProperty("errors").TryGetProperty("Idempotency-Key", out _));
     }
 
+    [Theory]
+    [InlineData(false)] // header absent
+    [InlineData(true)]  // header present but empty
+    public async Task CreatePurchase_MissingIdempotencyKey_Returns400(bool sendEmpty)
+    {
+        var response = sendEmpty
+            ? await PostPurchaseAsync(_client, PurchaseBody(), key: "")
+            : await PostPurchaseAsync(_client, PurchaseBody(), omitKey: true);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var errors = problem.GetProperty("errors");
+        Assert.Contains("required", errors.GetProperty("Idempotency-Key")[0].GetString());
+        Assert.Single(errors.EnumerateObject());
+    }
+
+    [Fact]
+    public async Task OpenApi_DocumentsIdempotencyKeyAsRequiredHeader()
+    {
+        var document = await _client.GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+
+        var parameter = document
+            .GetProperty("paths").GetProperty("/api/transactions/purchases").GetProperty("post")
+            .GetProperty("parameters").EnumerateArray()
+            .Single(p => p.GetProperty("name").GetString() == "Idempotency-Key");
+
+        Assert.Equal("header", parameter.GetProperty("in").GetString());
+        Assert.True(parameter.GetProperty("required").GetBoolean());
+    }
+
     [Fact]
     public async Task GetTransaction_Existing_Returns200()
     {
-        var created = await _client.PostAsJsonAsync("/api/transactions/purchases", PurchaseBody());
+        var created = await PostPurchaseAsync(_client, PurchaseBody());
 
         var response = await _client.GetAsync(created.Headers.Location);
 
@@ -152,6 +182,30 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Approved", body.GetProperty("status").GetString());
         Assert.True(body.GetProperty("simulated").GetBoolean());
+    }
+
+    [Fact]
+    public async Task GetTransaction_AfterRestart_IsReadFromDatabase()
+    {
+        var created = await PostPurchaseAsync(_client, PurchaseBody());
+        var original = await created.Content.ReadFromJsonAsync<JsonElement>();
+
+        // A separate host has its own service provider: nothing is shared except the database.
+        using var restarted = new CustomWebApplicationFactory();
+        var response = await restarted.CreateClient().GetAsync(created.Headers.Location);
+        var raw = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain(SimulatorPan, raw);
+
+        var reloaded = JsonDocument.Parse(raw).RootElement;
+        Assert.Equal(original.GetProperty("id").GetGuid(), reloaded.GetProperty("id").GetGuid());
+        Assert.Equal("Approved", reloaded.GetProperty("status").GetString());
+        Assert.Equal("999999******7893", reloaded.GetProperty("maskedPan").GetString());
+        Assert.Equal(
+            original.GetProperty("acquirerResponse").GetRawText(),
+            reloaded.GetProperty("acquirerResponse").GetRawText());
+        Assert.Equal(original.GetProperty("events").GetRawText(), reloaded.GetProperty("events").GetRawText());
     }
 
     [Fact]
@@ -163,14 +217,27 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
-    private Task<HttpResponseMessage> PostWithKeyAsync(object body, string key)
+    private Task<HttpResponseMessage> PostWithKeyAsync(object body, string key) =>
+        PostPurchaseAsync(_client, body, key);
+
+    /// <summary>
+    /// Posts a purchase with the required Idempotency-Key header: a fresh key unless one is given,
+    /// so each call is a new purchase. Pass <paramref name="omitKey"/> to send no header at all.
+    /// </summary>
+    internal static Task<HttpResponseMessage> PostPurchaseAsync(
+        HttpClient client, object body, string? key = null, bool omitKey = false)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/transactions/purchases")
         {
             Content = JsonContent.Create(body)
         };
-        request.Headers.Add("Idempotency-Key", key);
-        return _client.SendAsync(request);
+
+        if (!omitKey)
+        {
+            request.Headers.TryAddWithoutValidation("Idempotency-Key", key ?? Guid.NewGuid().ToString());
+        }
+
+        return client.SendAsync(request);
     }
 }
 
@@ -186,8 +253,7 @@ public class DecliningTransactionEndpointsTests : IClassFixture<DecliningWebAppl
     [Fact]
     public async Task CreatePurchase_AboveDeclineThreshold_Returns201Declined()
     {
-        var response = await _client.PostAsJsonAsync(
-            "/api/transactions/purchases", TransactionEndpointsTests.PurchaseBody(100.01m));
+        var response = await TransactionEndpointsTests.PostPurchaseAsync(_client, TransactionEndpointsTests.PurchaseBody(100.01m));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -199,8 +265,7 @@ public class DecliningTransactionEndpointsTests : IClassFixture<DecliningWebAppl
     [Fact]
     public async Task CreatePurchase_AtDeclineThreshold_IsApproved()
     {
-        var response = await _client.PostAsJsonAsync(
-            "/api/transactions/purchases", TransactionEndpointsTests.PurchaseBody(100.00m));
+        var response = await TransactionEndpointsTests.PostPurchaseAsync(_client, TransactionEndpointsTests.PurchaseBody(100.00m));
 
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Approved", body.GetProperty("status").GetString());

@@ -3,7 +3,6 @@ using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.Abstractions;
 using PayFlowLab.Application.Transactions.CreatePurchase;
 using PayFlowLab.Domain.Transactions;
-using PayFlowLab.Infrastructure.Transactions;
 using PayFlowLab.UnitTests.TestDoubles;
 
 namespace PayFlowLab.UnitTests.Application.Transactions;
@@ -29,8 +28,34 @@ public class CreatePurchaseHandlerTests
             _repository, _gateway, new CreatePurchaseValidator(options), options, _time);
     }
 
+    /// <summary>A valid command. Without an explicit key, each call gets a fresh one (a new purchase).</summary>
     private static CreatePurchaseCommand Command(string? idempotencyKey = null, decimal amount = 25.50m) =>
-        new("MERCH-001", "TERM-0001", amount, "eur", TestData.SimulatorPan, " ORDER-1 ", idempotencyKey);
+        new("MERCH-001", "TERM-0001", amount, "eur", TestData.SimulatorPan, " ORDER-1 ",
+            idempotencyKey ?? Guid.NewGuid().ToString());
+
+    [Fact]
+    public async Task Timestamps_AreTruncatedToMicroseconds()
+    {
+        // 1 µs + 7 ticks (700 ns) past the base time: the sub-microsecond part cannot be stored by PostgreSQL.
+        var clock = new FakeTimeProvider(new DateTimeOffset(TestData.Now.AddTicks(17)));
+        var options = new TransactionProcessingOptions
+        {
+            AcquirerTimeoutSeconds = (int)Timeout.TotalSeconds,
+            SimulatorBinPrefixes = [TestData.SimulatorBin]
+        };
+        var handler = new CreatePurchaseHandler(
+            _repository, _gateway, new CreatePurchaseValidator(options), options, clock);
+
+        var result = await handler.HandleAsync(Command(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var dto = result.Value.Transaction;
+        var expected = TestData.Now.AddTicks(10);
+        Assert.Equal(expected, dto.CreatedAtUtc);
+        Assert.Equal(DateTimeKind.Utc, dto.CreatedAtUtc.Kind);
+        Assert.Equal(expected, dto.CompletedAtUtc);
+        Assert.All(dto.Events, e => Assert.Equal(expected, e.OccurredAtUtc));
+    }
 
     [Fact]
     public async Task Approved_ReturnsApprovedTransactionAndPersistsIt()
@@ -221,12 +246,22 @@ public class CreatePurchaseHandlerTests
     }
 
     [Fact]
-    public async Task NoIdempotencyKey_ProcessesEachRequest()
+    public async Task DifferentIdempotencyKeys_ProcessEachRequest()
     {
-        var first = await _handler.HandleAsync(Command(), CancellationToken.None);
-        var second = await _handler.HandleAsync(Command(), CancellationToken.None);
+        var first = await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+        var second = await _handler.HandleAsync(Command("key-2"), CancellationToken.None);
 
         Assert.NotEqual(first.Value!.Transaction.Id, second.Value!.Transaction.Id);
         Assert.Equal(2, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task MissingIdempotencyKey_IsRejectedWithoutContactingAcquirer()
+    {
+        var result = await _handler.HandleAsync(Command() with { IdempotencyKey = null }, CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Validation, result.Error!.Type);
+        Assert.Equal(0, _gateway.CallCount);
     }
 }

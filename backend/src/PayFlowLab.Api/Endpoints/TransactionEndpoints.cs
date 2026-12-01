@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.OpenApi;
 using PayFlowLab.Api.Endpoints.Contracts;
 using PayFlowLab.Api.Extensions;
 using PayFlowLab.Application.Transactions;
@@ -24,9 +25,26 @@ public static class TransactionEndpoints
             .WithDescription(
                 "Creates a SIMULATED purchase and authorizes it against the simulated acquirer. No real payment " +
                 "network is contacted and no money moves. Returns 201 for every processed transaction, including " +
-                "declined, failed and timed-out ones; read the 'status' field for the business outcome. An optional " +
-                $"'{IdempotencyKeyHeader}' header makes retries safe: a replay returns 200 with " +
+                "declined, failed and timed-out ones; read the 'status' field for the business outcome. The " +
+                $"'{IdempotencyKeyHeader}' header is required (1-64 visible ASCII characters, unique per merchant) " +
+                "so that retries never create duplicate purchases: a replay returns 200 with " +
                 $"'{IdempotentReplayedHeader}: true', and reusing a key with a different payload returns 409.")
+            // The header is validated in the Application layer (consistent ValidationProblemDetails),
+            // so it is bound as nullable; document it as required here.
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                var header = operation.Parameters?
+                    .OfType<OpenApiParameter>()
+                    .FirstOrDefault(p => p.In == ParameterLocation.Header && p.Name == IdempotencyKeyHeader);
+
+                if (header is not null)
+                {
+                    header.Required = true;
+                    header.Description = "Unique per merchant and payment attempt; reuse it only to retry the same request.";
+                }
+
+                return Task.CompletedTask;
+            })
             .Produces<TransactionDto>(StatusCodes.Status201Created)
             .Produces<TransactionDto>(StatusCodes.Status200OK)
             .ProducesValidationProblem()

@@ -72,8 +72,13 @@ public sealed partial class CreatePurchaseValidator
             Add("merchantReference", $"Merchant reference must not exceed {MaxMerchantReferenceLength} characters.");
         }
 
-        if (command.IdempotencyKey is { } key
-            && (key.Length is 0 or > MaxIdempotencyKeyLength || !key.All(c => c is >= '!' and <= '~')))
+        // Required: without a key a client retry (e.g. after a network timeout) would create a duplicate purchase.
+        if (string.IsNullOrEmpty(command.IdempotencyKey))
+        {
+            Add(IdempotencyKeyField, $"The {IdempotencyKeyField} header is required.");
+        }
+        else if (command.IdempotencyKey.Length > MaxIdempotencyKeyLength
+                 || !command.IdempotencyKey.All(c => c is >= '!' and <= '~'))
         {
             Add(IdempotencyKeyField,
                 $"Idempotency key must be 1-{MaxIdempotencyKeyLength} visible ASCII characters.");

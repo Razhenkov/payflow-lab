@@ -140,7 +140,15 @@ public sealed class CreatePurchaseHandler : ICreatePurchaseHandler
         await _repository.UpdateAsync(transaction, CancellationToken.None);
     }
 
-    private DateTime UtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
+    /// <summary>
+    /// Current UTC time truncated to whole microseconds, the precision PostgreSQL stores, so the
+    /// response to the original request matches what is later read back.
+    /// </summary>
+    private DateTime UtcNow()
+    {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        return new DateTime(now.Ticks - (now.Ticks % TimeSpan.TicksPerMicrosecond), DateTimeKind.Utc);
+    }
 
     /// <summary>
     /// Hash of the request fields that identify an idempotent request. Uses the masked PAN only.

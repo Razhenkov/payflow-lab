@@ -22,7 +22,7 @@ public class CreatePurchaseValidatorTests
     [Fact]
     public void Validate_OptionalFieldsOmitted_ReturnsNoErrors()
     {
-        Assert.Empty(_validator.Validate(Valid() with { MerchantReference = null, IdempotencyKey = null }));
+        Assert.Empty(_validator.Validate(Valid() with { MerchantReference = null }));
     }
 
     [Fact]
@@ -31,8 +31,20 @@ public class CreatePurchaseValidatorTests
         var errors = _validator.Validate(new CreatePurchaseCommand(null, null, null, null, null, null, null));
 
         Assert.Equal(
-            ["amount", "cardNumber", "currency", "merchantId", "terminalId"],
-            errors.Keys.Order());
+            [CreatePurchaseValidator.IdempotencyKeyField, "amount", "cardNumber", "currency", "merchantId", "terminalId"],
+            errors.Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void Validate_MissingIdempotencyKey_ReportsRequired(string? key)
+    {
+        var errors = _validator.Validate(Valid() with { IdempotencyKey = key });
+
+        var message = Assert.Single(Assert.Single(errors, e => e.Key == CreatePurchaseValidator.IdempotencyKeyField).Value);
+        Assert.Contains("required", message);
+        Assert.Single(errors);
     }
 
     public static TheoryData<CreatePurchaseCommand, string> InvalidCommands() => new()
