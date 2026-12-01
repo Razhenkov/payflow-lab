@@ -24,8 +24,7 @@ public sealed class Transaction
             [TransactionStatus.TimedOut] = []
         };
 
-    // Copy-on-write so readers always enumerate a stable snapshot.
-    private TransactionEvent[] _events = [];
+    private readonly List<TransactionEvent> _events = [];
     private bool _authorizationRequested;
 
     public Guid Id { get; }
@@ -43,7 +42,18 @@ public sealed class Transaction
     public DateTime CreatedAtUtc { get; }
     public DateTime? CompletedAtUtc { get; private set; }
 
-    public IReadOnlyList<TransactionEvent> Events => _events;
+    /// <summary>Events in sequence order. Returns a snapshot that later changes do not affect.</summary>
+    public IReadOnlyList<TransactionEvent> Events => _events.OrderBy(e => e.Sequence).ToArray();
+
+    /// <summary>For persistence frameworks only; state is restored from storage.</summary>
+    private Transaction()
+    {
+        Amount = null!;
+        MerchantId = null!;
+        TerminalId = null!;
+        MaskedPan = null!;
+        RequestFingerprint = null!;
+    }
 
     private Transaction(
         Guid id,
@@ -172,7 +182,7 @@ public sealed class Transaction
 
     private void AddEvent(TransactionEventType type, DateTime occurredAtUtc, string description)
     {
-        _events = [.. _events, new TransactionEvent(type, occurredAtUtc, description)];
+        _events.Add(new TransactionEvent(_events.Count + 1, type, occurredAtUtc, description));
     }
 
     private void EnsurePending(string action)

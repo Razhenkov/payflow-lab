@@ -215,6 +215,15 @@ public class TransactionTests
         Assert.Equal(4, transaction.Events.Count);
     }
 
+    [Fact]
+    public void Events_HaveConsecutiveOneBasedSequence()
+    {
+        var transaction = CreateAwaitingResponse();
+        transaction.ApplyAcquirerResponse(DeclinedResponse, false, Now.AddSeconds(2));
+
+        Assert.Equal([1, 2, 3, 4], transaction.Events.Select(e => e.Sequence));
+    }
+
     private static void Apply(Transaction transaction, string action)
     {
         var at = Now.AddSeconds(5);

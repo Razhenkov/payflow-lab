@@ -1,0 +1,30 @@
+# Local development services for PayFlow Lab.
+# Task 003: PostgreSQL only. The API and frontend are added in Task 025.
+#
+# Usage (from the repository root):
+#   cp .env.example .env      # then set real local values
+#   docker compose up -d
+#
+# Credentials come from .env and are required: startup fails if they are missing.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: payflowlab-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

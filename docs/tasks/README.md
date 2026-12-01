@@ -35,8 +35,8 @@ Each task has its own numbered directory and follows a consistent development wo
 | ID | Task | Status | Priority |
 |---|---|---|---|
 | 001 | Initial backend setup and project structure | Completed | High |
-| 002 | Basic purchase transaction workflow | In Review | High |
-| 003 | Transaction persistence and retrieval | Planned | High |
+| 002 | Basic purchase transaction workflow | Completed | High |
+| 003 | Transaction persistence and retrieval | In Review | High |
 | 004 | Transaction history and filtering | Planned | Medium |
 
 ### Core Payment Components

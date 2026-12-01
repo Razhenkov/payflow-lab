@@ -28,8 +28,7 @@ public static class DependencyInjection
         services.AddDbContext<PayFlowLabDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        // In-memory until Task 003; singleton so data survives across requests.
-        services.AddSingleton<ITransactionRepository, InMemoryTransactionRepository>();
+        services.AddScoped<ITransactionRepository, EfTransactionRepository>();
         services.AddSingleton<IAcquirerGateway, BasicAcquirerSimulator>();
 
         return services;

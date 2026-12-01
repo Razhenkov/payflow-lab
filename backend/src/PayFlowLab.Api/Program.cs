@@ -6,6 +6,7 @@ using PayFlowLab.Application;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Infrastructure;
 using PayFlowLab.Infrastructure.AcquirerSimulator;
+using PayFlowLab.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,9 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
+    // Local convenience only. Other environments apply migrations explicitly.
+    await app.Services.ApplyDatabaseMigrationsAsync();
+
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
@@ -39,6 +43,6 @@ if (app.Environment.IsDevelopment())
 app.MapHealthEndpoints();
 app.MapTransactionEndpoints();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

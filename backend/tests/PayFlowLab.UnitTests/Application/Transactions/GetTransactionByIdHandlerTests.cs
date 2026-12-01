@@ -1,7 +1,7 @@
 using PayFlowLab.Application.Common;
 using PayFlowLab.Application.Transactions.GetTransactionById;
 using PayFlowLab.Domain.Transactions;
-using PayFlowLab.Infrastructure.Transactions;
+using PayFlowLab.UnitTests.TestDoubles;
 
 namespace PayFlowLab.UnitTests.Application.Transactions;
 
