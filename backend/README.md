@@ -8,6 +8,7 @@ Implemented so far:
 - Task 001: project foundation and health endpoint.
 - Task 002: basic **simulated** purchase workflow against a minimal acquirer simulator.
 - Task 003: PostgreSQL persistence of transactions, acquirer responses and processing events (EF Core migrations).
+- Task 025: Docker Compose development environment (PostgreSQL + API), runnable from the command line or Visual Studio.
 
 All payment processing is simulated. No real payment network is ever contacted, and only fictional test card numbers are accepted. See `docs/tasks/` for scope.
 
@@ -15,30 +16,67 @@ All payment processing is simulated. No real payment network is ever contacted, 
 
 - .NET 10 SDK.
 - Docker (Docker Desktop on Windows/macOS). It is used to:
-  - run the local PostgreSQL through the root `docker-compose.yml`,
+  - run the local environment (PostgreSQL + API) through the root `docker-compose.yml`,
   - run the integration tests (Testcontainers).
+- Visual Studio 2022 with the container tools, to debug the API inside Docker (optional).
 - Restore the pinned EF Core CLI once, from `backend/`: `dotnet tool restore`. This installs `dotnet-ef` 10.0.15 from `dotnet-tools.json`.
 
-## Local database
+## Local environment (Docker Compose)
 
-From the repository root:
+PostgreSQL and the API run together from the repository-root `docker-compose.yml`. All settings come from `.env`.
+
+1. **Create `.env` (one time).** From the repository root:
+
+   ```bash
+   cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+   ```
+
+   Set `POSTGRES_PASSWORD`. That is the **only** place the password is defined: compose builds the API's connection string from the `POSTGRES_*` values. `.env` is git-ignored and must never be committed.
+
+2. **Start it**, either way:
+   - **Visual Studio:** open `backend/PayFlowLab.slnx`, set **docker-compose** as the startup project and press **F5**.
+     - Visual Studio builds the API image and starts PostgreSQL and the API.
+     - It attaches the debugger to the API inside its container and opens Scalar.
+   - **Command line**, from the repository root:
+
+     ```bash
+     docker compose up -d --build
+     ```
+
+3. **Use it:**
+   - The API is at `http://localhost:8080` (`API_PORT`). Scalar: `http://localhost:8080/scalar/v1`.
+   - The container runs in **Development**, so pending migrations are applied at startup.
+   - PostgreSQL is reachable from your machine on `localhost:5432` (`POSTGRES_PORT`), e.g. for a SQL client.
+
+**Notes:**
+- `docker compose` refuses to start if `POSTGRES_DB`, `POSTGRES_USER` or `POSTGRES_PASSWORD` are missing from `.env`.
+- Data is kept in the `postgres-data` volume. `docker compose down` keeps it; `docker compose down -v` wipes it.
+- The password is applied when the volume is first created. After changing it, run `docker compose down -v`.
+- The API container gets the password as an environment variable, which `docker inspect` can show. That is acceptable for local development only.
+
+### Running the API outside Docker
+
+To run the API directly (`dotnet run`, or a Visual Studio **http**/**https** profile), start only the database:
 
 ```bash
-cp .env.example .env        # then set POSTGRES_PASSWORD (and the matching connection string)
-docker compose up -d        # starts PostgreSQL 17 on POSTGRES_PORT (default 5432)
+docker compose up -d postgres
 ```
 
-`docker compose` refuses to start if `POSTGRES_DB`, `POSTGRES_USER` or `POSTGRES_PASSWORD` are missing from `.env`. Data is kept in the `postgres-data` volume. To wipe it, run `docker compose down -v`.
+The API then needs the connection string itself, because only compose reads `.env`. Set the `ConnectionStrings__DefaultConnection` environment variable in the shell that starts the API. For example, in PowerShell from `backend/`:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=payflowlab;Username=postgres;Password=<POSTGRES_PASSWORD from .env>"
+dotnet run --project src/PayFlowLab.Api
+```
+
+Don't put the password in `appsettings*.json` or `launchSettings.json`: both are committed.
 
 ## Configuration
 
 The database connection string is read from the configuration key `ConnectionStrings:DefaultConnection`.
 
+- In Docker Compose it is set by `docker-compose.yml` from `.env`.
 - `appsettings.json` contains a non-working placeholder value for local reference only.
-- The API does **not** read `.env`. Provide the real value in one of these ways:
-  - environment variable `ConnectionStrings__DefaultConnection` (double underscore),
-  - user-secrets: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<value>" --project src/PayFlowLab.Api`.
-- `.env` is excluded by `.gitignore` and must never be committed.
 
 If the connection string is missing when the app starts, `AddInfrastructure` throws a clear `InvalidOperationException` rather than failing silently later.
 
@@ -79,11 +117,7 @@ A test fails if the model has changes that no migration covers.
 
 ## Running the API
 
-From `backend/`, with the database running and the connection string configured:
-
-```bash
-dotnet run --project src/PayFlowLab.Api
-```
+Start it with Docker Compose (see [Local environment](#local-environment-docker-compose)) or [outside Docker](#running-the-api-outside-docker).
 
 Available endpoints (OpenAPI and Scalar are Development-only):
 
@@ -98,13 +132,13 @@ Available endpoints (OpenAPI and Scalar are Development-only):
 Example:
 
 ```bash
-curl -X POST http://localhost:5000/api/transactions/purchases \
+curl -X POST http://localhost:8080/api/transactions/purchases \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-1" \
   -d '{"merchantId":"MERCH-001","terminalId":"TERM-0001","amount":25.50,"currency":"EUR","cardNumber":"9999991234567893"}'
 ```
 
-(Use the port printed by `dotnet run`.)
+(Port `8080` is the Docker Compose default. When running outside Docker, use the port printed by `dotnet run`.)
 
 ## Running tests
 

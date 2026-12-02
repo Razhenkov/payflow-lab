@@ -201,21 +201,19 @@ Update the values according to your local development environment.
 
 Do not commit secrets or local environment files to Git.
 
-### Start the database
+### Start the local environment
+
+PostgreSQL and the API run together with Docker Compose:
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-### Run the backend
+The API is then at http://localhost:8080 (Scalar UI: http://localhost:8080/scalar/v1).
 
-From the backend directory, restore dependencies and start the API:
+In Visual Studio, open `backend/PayFlowLab.slnx`, set **docker-compose** as the startup project and press **F5** to start the same environment with the debugger attached.
 
-```bash
-cd backend
-dotnet restore
-dotnet run --project src/PayFlowLab.Api
-```
+To run the API outside Docker instead, start only the database (`docker compose up -d postgres`) and see [backend/README.md](backend/README.md#running-the-api-outside-docker).
 
 ### Run the frontend
 

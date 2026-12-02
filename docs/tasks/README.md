@@ -36,7 +36,7 @@ Each task has its own numbered directory and follows a consistent development wo
 |---|---|---|---|
 | 001 | Initial backend setup and project structure | Completed | High |
 | 002 | Basic purchase transaction workflow | Completed | High |
-| 003 | Transaction persistence and retrieval | In Review | High |
+| 003 | Transaction persistence and retrieval | Completed | High |
 | 004 | Transaction history and filtering | Planned | Medium |
 
 ### Core Payment Components
@@ -78,7 +78,7 @@ Each task has its own numbered directory and follows a consistent development wo
 |---|---|---|---|
 | 023 | Backend unit and integration test coverage | Planned | High |
 | 024 | Frontend testing | Planned | Medium |
-| 025 | Docker Compose development environment | Planned | High |
+| 025 | Docker Compose development environment | In Review | High |
 | 026 | Logging and monitoring | Planned | Medium |
 | 027 | API and developer documentation | Planned | Medium |
 

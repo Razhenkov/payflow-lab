@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../docker-compose.dcproj" />
   <Folder Name="/src/">
     <Project Path="src/PayFlowLab.Api/PayFlowLab.Api.csproj" />
     <Project Path="src/PayFlowLab.Application/PayFlowLab.Application.csproj" />

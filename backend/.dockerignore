@@ -1,0 +1,14 @@
+# Build context for src/PayFlowLab.Api/Dockerfile is backend/.
+# Keep the context small and free of local build output and secrets.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+**/*.suo
+**/.env
+**/.env.*
+**/secrets.json
+**/TestResults/
+tests/
+dotnet-tools.json
