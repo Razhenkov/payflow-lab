@@ -45,3 +45,6 @@ jobs:
 
       - name: Run tests
         run: dotnet test --configuration Release --no-build --no-restore
+
+      - name: Build API Docker image
+        run: docker build --file src/PayFlowLab.Api/Dockerfile --tag payflowlab-api:ci .

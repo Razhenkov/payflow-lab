@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Visual Studio container orchestration project: set "docker-compose" as the startup project
+  and press F5 to start PostgreSQL + the API from docker-compose.yml with the debugger attached.
+  The dotnet CLI (and therefore CI) skips this project type.
+-->
+<Project ToolsVersion="15.0" Sdk="Microsoft.Docker.Sdk">
+  <PropertyGroup Label="Globals">
+    <ProjectVersion>2.1</ProjectVersion>
+    <DockerTargetOS>Linux</DockerTargetOS>
+    <ProjectGuid>8f4c2b7a-3d1e-4a6f-9b0c-5e2d7a1f6c34</ProjectGuid>
+    <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
+    <DockerServiceUrl>{Scheme}://localhost:{ServicePort}/scalar/v1</DockerServiceUrl>
+    <DockerServiceName>api</DockerServiceName>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="docker-compose.yml" />
+    <None Include=".env.example" />
+  </ItemGroup>
+</Project>
