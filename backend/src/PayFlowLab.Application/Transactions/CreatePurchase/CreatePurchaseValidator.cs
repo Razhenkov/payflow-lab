@@ -11,7 +11,7 @@ public sealed partial class CreatePurchaseValidator
 {
     public const string IdempotencyKeyField = "Idempotency-Key";
 
-    private const int MaxIdentifierLength = 32;
+    private const int MaxIdentifierLength = 36;
     private const int MaxMerchantReferenceLength = 64;
     private const int MaxIdempotencyKeyLength = 64;
 

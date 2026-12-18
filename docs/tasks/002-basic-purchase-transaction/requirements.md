@@ -112,8 +112,8 @@ A deliberately small stand-in until Task 008:
 
 | Field | Rule |
 |---|---|
-| `merchantId` | Required, 1–32 chars, letters, digits, `-`, `_` |
-| `terminalId` | Required, 1–32 chars, letters, digits, `-`, `_` |
+| `merchantId` | Required, 1–36 chars (fits a GUID), letters, digits, `-`, `_` |
+| `terminalId` | Required, 1–36 chars (fits a GUID), letters, digits, `-`, `_` |
 | `amount` | Required, > 0, ≤ 999,999.99, at most 2 decimal places |
 | `currency` | Required, ISO 4217 alphabetic code from the supported set: `EUR`, `USD`, `GBP` |
 | `cardNumber` | Required, 13–19 digits, Luhn-valid, starts with a configured simulator BIN prefix |

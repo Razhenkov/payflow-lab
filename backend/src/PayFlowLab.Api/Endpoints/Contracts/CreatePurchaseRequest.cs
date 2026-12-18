@@ -8,9 +8,9 @@ namespace PayFlowLab.Api.Endpoints.Contracts;
 /// reported as validation errors instead of binding failures.
 /// </summary>
 public sealed record CreatePurchaseRequest(
-    [property: Description("Merchant identifier (1-32 chars: letters, digits, '-', '_').")]
+    [property: Description("Merchant identifier (1-36 chars, e.g. a GUID: letters, digits, '-', '_').")]
     string? MerchantId,
-    [property: Description("Terminal identifier (1-32 chars: letters, digits, '-', '_').")]
+    [property: Description("Terminal identifier (1-36 chars, e.g. a GUID: letters, digits, '-', '_').")]
     string? TerminalId,
     [property: Description("Amount, greater than 0, at most 2 decimal places.")]
     decimal? Amount,

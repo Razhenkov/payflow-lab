@@ -50,8 +50,8 @@ namespace PayFlowLab.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("MerchantId")
                         .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)")
                         .HasColumnName("merchant_id");
 
                     b.Property<string>("MerchantReference")
@@ -80,8 +80,8 @@ namespace PayFlowLab.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("TerminalId")
                         .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)")
                         .HasColumnName("terminal_id");
 
                     b.Property<string>("Type")

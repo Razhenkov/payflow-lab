@@ -32,8 +32,8 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
                 .HasMaxLength(3).IsFixedLength();
         });
 
-        builder.Property(t => t.MerchantId).HasColumnName("merchant_id").HasMaxLength(32);
-        builder.Property(t => t.TerminalId).HasColumnName("terminal_id").HasMaxLength(32);
+        builder.Property(t => t.MerchantId).HasColumnName("merchant_id").HasMaxLength(36);
+        builder.Property(t => t.TerminalId).HasColumnName("terminal_id").HasMaxLength(36);
 
         // Only the masked form is ever stored; FromMasked rejects anything else on read.
         builder.Property(t => t.MaskedPan).HasColumnName("masked_pan")

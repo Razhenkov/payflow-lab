@@ -26,6 +26,18 @@ public class CreatePurchaseValidatorTests
     }
 
     [Fact]
+    public void Validate_GuidIdentifiers_ReturnsNoErrors()
+    {
+        var command = Valid() with
+        {
+            MerchantId = "5421e1f7-6f5c-4a78-837d-16a073f15f89",
+            TerminalId = "783592fe-4c9f-4f01-b5a2-a1ddb96cbb54"
+        };
+
+        Assert.Empty(_validator.Validate(command));
+    }
+
+    [Fact]
     public void Validate_AllRequiredMissing_ReportsEachField()
     {
         var errors = _validator.Validate(new CreatePurchaseCommand(null, null, null, null, null, null, null));
@@ -50,7 +62,7 @@ public class CreatePurchaseValidatorTests
     public static TheoryData<CreatePurchaseCommand, string> InvalidCommands() => new()
     {
         { Valid() with { MerchantId = "MERCH 001" }, "merchantId" },
-        { Valid() with { MerchantId = new string('M', 33) }, "merchantId" },
+        { Valid() with { MerchantId = new string('M', 37) }, "merchantId" },
         { Valid() with { TerminalId = "TERM/1" }, "terminalId" },
         { Valid() with { Amount = 0m }, "amount" },
         { Valid() with { Amount = -5m }, "amount" },
