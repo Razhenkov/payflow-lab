@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.Application.Transactions.CreatePurchase;
@@ -7,12 +6,11 @@ namespace PayFlowLab.Application.Transactions.CreatePurchase;
 /// Validates a <see cref="CreatePurchaseCommand"/>. Error messages never contain the card number.
 /// Field keys match the JSON property names (and the header name for the idempotency key).
 /// </summary>
-public sealed partial class CreatePurchaseValidator
+public sealed class CreatePurchaseValidator
 {
     public const string IdempotencyKeyField = "Idempotency-Key";
+    public const int MaxMerchantReferenceLength = 64;
 
-    private const int MaxIdentifierLength = 36;
-    private const int MaxMerchantReferenceLength = 64;
     private const int MaxIdempotencyKeyLength = 64;
 
     private readonly TransactionProcessingOptions _options;
@@ -93,9 +91,9 @@ public sealed partial class CreatePurchaseValidator
         {
             add(field, $"{field} is required.");
         }
-        else if (value.Length > MaxIdentifierLength || !IdentifierPattern().IsMatch(value))
+        else if (!IdentifierRules.IsValid(value))
         {
-            add(field, $"{field} must be 1-{MaxIdentifierLength} characters: letters, digits, '-' or '_'.");
+            add(field, IdentifierRules.FormatMessage(field));
         }
     }
 
@@ -127,7 +125,4 @@ public sealed partial class CreatePurchaseValidator
             add(field, "Card number failed the Luhn check.");
         }
     }
-
-    [GeneratedRegex("^[A-Za-z0-9_-]+$")]
-    private static partial Regex IdentifierPattern();
 }

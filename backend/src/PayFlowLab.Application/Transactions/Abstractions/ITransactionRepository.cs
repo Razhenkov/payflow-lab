@@ -1,3 +1,4 @@
+using PayFlowLab.Application.Transactions.ListTransactions;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.Application.Transactions.Abstractions;
@@ -14,4 +15,14 @@ public interface ITransactionRepository
     Task UpdateAsync(Transaction transaction, CancellationToken cancellationToken);
 
     Task<Transaction?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns up to <paramref name="limit"/> summaries matching the criteria, in the criteria's sort order
+    /// with the ID as tie-breaker, starting after <see cref="TransactionListCriteria.After"/> when set.
+    /// Read-only; implementations should project without loading processing events.
+    /// </summary>
+    Task<IReadOnlyList<TransactionSummaryDto>> ListAsync(
+        TransactionListCriteria criteria,
+        int limit,
+        CancellationToken cancellationToken);
 }

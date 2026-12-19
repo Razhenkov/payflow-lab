@@ -68,6 +68,10 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
 
         builder.HasIndex(t => t.CreatedAtUtc).HasDatabaseName("ix_transactions_created_at_utc");
 
+        // Transaction history: one merchant's transactions by date, with the ID for keyset paging (Task 004).
+        builder.HasIndex(t => new { t.MerchantId, t.CreatedAtUtc, t.Id })
+            .HasDatabaseName("ix_transactions_merchant_id_created_at_utc_id");
+
         builder.OwnsMany(t => t.Events, events =>
         {
             events.ToTable("transaction_events");

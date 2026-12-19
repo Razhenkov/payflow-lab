@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.Abstractions;
+using PayFlowLab.Application.Transactions.ListTransactions;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.UnitTests.TestDoubles;
@@ -60,4 +62,48 @@ public sealed class InMemoryTransactionRepository : ITransactionRepository
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(_transactions.GetValueOrDefault(id));
     }
+
+    /// <summary>The criteria most recently passed to <see cref="ListAsync"/>; null if never called.</summary>
+    public TransactionListCriteria? LastListCriteria { get; private set; }
+
+    public Task<IReadOnlyList<TransactionSummaryDto>> ListAsync(
+        TransactionListCriteria criteria,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+        cancellationToken.ThrowIfCancellationRequested();
+        LastListCriteria = criteria;
+        LastListLimit = limit;
+
+        if (criteria.SortBy != TransactionSortField.CreatedAt || criteria.SortDirection != SortDirection.Descending)
+        {
+            throw new NotSupportedException("The in-memory double only supports the default sort (createdAt desc).");
+        }
+
+        // Simple LINQ version for handler tests; filtering, sorting and keysets are covered against PostgreSQL.
+        // IDs compare as ordinal strings, like PostgreSQL's bytewise uuid order.
+        var after = criteria.After;
+        IReadOnlyList<TransactionSummaryDto> items = _transactions.Values
+            .Where(t => criteria.MerchantId is null || t.MerchantId == criteria.MerchantId)
+            .Where(t => criteria.TerminalId is null || t.TerminalId == criteria.TerminalId)
+            .Where(t => criteria.Statuses.Count == 0 || criteria.Statuses.Contains(t.Status))
+            .Where(t => after is null
+                        || t.CreatedAtUtc < after.CreatedAtUtc
+                        || (t.CreatedAtUtc == after.CreatedAtUtc
+                            && string.CompareOrdinal(t.Id.ToString(), after.Id.ToString()) < 0))
+            .OrderByDescending(t => t.CreatedAtUtc)
+            .ThenByDescending(t => t.Id.ToString(), StringComparer.Ordinal)
+            .Take(limit)
+            .Select(t => new TransactionSummaryDto(
+                t.Id, t.Type, t.Status, t.ProcessingOutcome, t.Amount.Amount, t.Amount.Currency.Code,
+                t.MerchantId, t.TerminalId, t.MaskedPan.Value, t.MerchantReference,
+                t.AcquirerResponse?.ResponseCode, t.CreatedAtUtc, t.CompletedAtUtc))
+            .ToArray();
+
+        return Task.FromResult(items);
+    }
+
+    /// <summary>The limit most recently passed to <see cref="ListAsync"/>.</summary>
+    public int? LastListLimit { get; private set; }
 }

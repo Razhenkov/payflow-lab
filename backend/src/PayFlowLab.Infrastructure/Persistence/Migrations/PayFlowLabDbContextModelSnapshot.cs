@@ -148,6 +148,9 @@ namespace PayFlowLab.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ux_transactions_merchant_idempotency_key")
                         .HasFilter("idempotency_key IS NOT NULL");
 
+                    b.HasIndex("MerchantId", "CreatedAtUtc", "Id")
+                        .HasDatabaseName("ix_transactions_merchant_id_created_at_utc_id");
+
                     b.ToTable("transactions", (string)null);
                 });
 

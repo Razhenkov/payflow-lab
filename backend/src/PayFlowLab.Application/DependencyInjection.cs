@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PayFlowLab.Application.Transactions.CreatePurchase;
 using PayFlowLab.Application.Transactions.GetTransactionById;
+using PayFlowLab.Application.Transactions.ListTransactions;
 
 namespace PayFlowLab.Application;
 
@@ -18,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped<CreatePurchaseValidator>();
         services.AddScoped<ICreatePurchaseHandler, CreatePurchaseHandler>();
         services.AddScoped<IGetTransactionByIdHandler, GetTransactionByIdHandler>();
+        services.AddSingleton<ListTransactionsValidator>();
+        services.AddScoped<IListTransactionsHandler, ListTransactionsHandler>();
 
         return services;
     }
