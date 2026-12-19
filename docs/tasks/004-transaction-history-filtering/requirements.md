@@ -2,7 +2,7 @@
 # Task 004 – Transaction History and Filtering
 
 **Task ID:** 004  
-**Status:** In Review  
+**Status:** Completed  
 **Priority:** Medium  
 **Area:** Backend / API  
 **Type:** Feature / Query

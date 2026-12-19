@@ -37,7 +37,7 @@ Each task has its own numbered directory and follows a consistent development wo
 | 001 | Initial backend setup and project structure | Completed | High |
 | 002 | Basic purchase transaction workflow | Completed | High |
 | 003 | Transaction persistence and retrieval | Completed | High |
-| 004 | Transaction history and filtering | In Review | Medium |
+| 004 | Transaction history and filtering | Completed | Medium |
 
 ### Core Payment Components
 
@@ -63,7 +63,7 @@ Each task has its own numbered directory and follows a consistent development wo
 
 | ID | Task | Status | Priority |
 |---|---|---|---|
-| 015 | Initial frontend setup and project structure | Planned | High |
+| 015 | Initial frontend setup and transactions page | In Review | High |
 | 016 | Application layout and navigation | Planned | High |
 | 017 | Dashboard and transaction overview | Planned | High |
 | 018 | Purchase transaction interface | Planned | High |
