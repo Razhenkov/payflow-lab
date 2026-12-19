@@ -2,7 +2,7 @@
 # Implementation Notes — Task 004: Transaction History and Filtering
 
 **Task ID:** 004
-**Status:** In Review
+**Status:** Completed
 **Implemented:** 2026-12-18
 **Branch:** `feature/transaction-history` (from `main` after #6)
 
