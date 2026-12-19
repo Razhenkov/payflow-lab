@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 using PayFlowLab.Api.Endpoints.Contracts;
 using PayFlowLab.Api.Extensions;
+using PayFlowLab.Application.Common;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.CreatePurchase;
 using PayFlowLab.Application.Transactions.GetTransactionById;
+using PayFlowLab.Application.Transactions.ListTransactions;
 
 namespace PayFlowLab.Api.Endpoints;
 
@@ -50,6 +52,19 @@ public static class TransactionEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        group.MapGet("/", ListTransactionsAsync)
+            .WithName("ListTransactions")
+            .WithSummary("List simulated transactions")
+            .WithDescription(
+                "Returns a page of SIMULATED transactions as summaries (no processing events; use GET " +
+                "/api/transactions/{id} for details). Cursor paging: pass the response's 'nextCursor' as 'cursor' " +
+                "to read the next page; 'hasMore' is false and 'nextCursor' null on the last page. All filters are " +
+                "optional and combined with AND; 'status' can be repeated to match any of several values. Sorted " +
+                "by createdAt descending unless sortBy / sortDirection say otherwise, with the ID as tie-breaker. " +
+                "Invalid parameters, or a cursor used with a different sort, return 400.")
+            .Produces<CursorPage<TransactionSummaryDto>>()
+            .ProducesValidationProblem();
+
         group.MapGet("/{id:guid}", GetTransactionByIdAsync)
             .WithName(GetTransactionByIdRoute)
             .WithSummary("Get a simulated transaction")
@@ -83,6 +98,16 @@ public static class TransactionEndpoints
         }
 
         return TypedResults.CreatedAtRoute(transaction, GetTransactionByIdRoute, new { id = transaction.Id });
+    }
+
+    private static async Task<IResult> ListTransactionsAsync(
+        [AsParameters] ListTransactionsRequest request,
+        IListTransactionsHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(request.ToQuery(), cancellationToken);
+
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error.ToProblemResult();
     }
 
     private static async Task<IResult> GetTransactionByIdAsync(
