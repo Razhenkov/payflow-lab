@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="../docker-compose.dcproj" />
   <Folder Name="/src/">
     <Project Path="src/PayFlowLab.Api/PayFlowLab.Api.csproj" />
     <Project Path="src/PayFlowLab.Application/PayFlowLab.Application.csproj" />
@@ -10,4 +9,7 @@
     <Project Path="tests/PayFlowLab.IntegrationTests/PayFlowLab.IntegrationTests.csproj" />
     <Project Path="tests/PayFlowLab.UnitTests/PayFlowLab.UnitTests.csproj" />
   </Folder>
+  <Project Path="../docker-compose.dcproj">
+    <Build />
+  </Project>
 </Solution>
