@@ -2,7 +2,7 @@
 # Implementation Notes — Task 015: Initial Frontend Setup and Transactions Page
 
 **Task ID:** 015
-**Status:** In Review
+**Status:** Completed
 **Implemented:** 2026-12-19
 **Branch:** `feature/frontend-transactions` (from `main` after #7)
 

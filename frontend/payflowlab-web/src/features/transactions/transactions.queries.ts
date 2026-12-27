@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { listTransactions } from './api/transactions.api'
-import type { ListTransactionsParams } from './types/transaction.types'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createPurchase, listTransactions } from './api/transactions.api'
+import type { CreatePurchaseRequest, ListTransactionsParams } from './types/transaction.types'
 
 export const TRANSACTIONS_PAGE_SIZE = 20
 
@@ -18,5 +18,20 @@ export function useTransactionsPage(cursor: string | undefined) {
     queryKey: transactionKeys.list(params),
     queryFn: ({ signal }) => listTransactions(params, signal),
     placeholderData: keepPreviousData,
+  })
+}
+
+export interface CreatePurchaseVariables {
+  request: CreatePurchaseRequest
+  idempotencyKey: string
+}
+
+/** Creates a simulated purchase; on success, cached transaction lists are refreshed. */
+export function useCreatePurchase() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ request, idempotencyKey }: CreatePurchaseVariables) => createPurchase(request, idempotencyKey),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: transactionKeys.lists() }),
   })
 }

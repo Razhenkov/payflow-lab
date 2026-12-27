@@ -7,6 +7,7 @@ import TableRow from '@mui/material/TableRow'
 import Skeleton from '@mui/material/Skeleton'
 import type { TransactionSummary } from '../types/transaction.types'
 import { formatAmount, formatDateTime } from '../utils/format'
+import { ResponseCodeChip } from './ResponseCodeChip'
 import { TransactionStatusChip } from './TransactionStatusChip'
 
 // Less important columns are hidden on small screens; the rest scroll horizontally inside the container.
@@ -70,7 +71,9 @@ export function TransactionsTable({ transactions, loading = false, loadingRows =
                   <TableCell sx={{ wordBreak: 'break-all' }}>{transaction.merchantId}</TableCell>
                   <TableCell sx={{ ...hideOnSmall, wordBreak: 'break-all' }}>{transaction.terminalId}</TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap', fontFamily: 'monospace' }}>{transaction.maskedPan}</TableCell>
-                  <TableCell sx={hideOnSmall}>{transaction.acquirerResponseCode ?? EMPTY}</TableCell>
+                  <TableCell sx={hideOnSmall}>
+                    <ResponseCodeChip code={transaction.acquirerResponseCode} status={transaction.status} />
+                  </TableCell>
                   <TableCell sx={hideOnSmall}>{transaction.merchantReference ?? EMPTY}</TableCell>
                 </TableRow>
               ))}

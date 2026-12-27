@@ -43,3 +43,47 @@ export interface ListTransactionsParams {
   pageSize: number
   cursor?: string
 }
+
+/*
+ * POST /api/transactions/purchases (OpenAPI: CreatePurchase).
+ */
+
+/** CreatePurchaseRequest. The card number must be a fictional simulator test card. */
+export interface CreatePurchaseRequest {
+  merchantId: string
+  terminalId: string
+  amount: number
+  currency: string
+  cardNumber: string
+  merchantReference?: string
+}
+
+export type TransactionEventType =
+  | 'TransactionCreated'
+  | 'AuthorizationRequested'
+  | 'AcquirerResponseReceived'
+  | 'TransactionApproved'
+  | 'TransactionDeclined'
+  | 'TransactionFailed'
+  | 'TransactionTimedOut'
+
+/** AcquirerResponseDto. */
+export interface AcquirerResponse {
+  responseCode: string
+  message: string
+  authorizationCode: string | null
+}
+
+/** TransactionEventDto. */
+export interface TransactionEvent {
+  type: TransactionEventType
+  /** ISO 8601, UTC. */
+  occurredAtUtc: string
+  description: string
+}
+
+/** TransactionDto: the full view of one simulated transaction. */
+export interface TransactionDetails extends Omit<TransactionSummary, 'acquirerResponseCode'> {
+  acquirerResponse: AcquirerResponse | null
+  events: TransactionEvent[]
+}
