@@ -63,10 +63,10 @@ Each task has its own numbered directory and follows a consistent development wo
 
 | ID | Task | Status | Priority |
 |---|---|---|---|
-| 015 | Initial frontend setup and transactions page | In Review | High |
+| 015 | Initial frontend setup and transactions page | Completed | High |
 | 016 | Application layout and navigation | Planned | High |
 | 017 | Dashboard and transaction overview | Planned | High |
-| 018 | Purchase transaction interface | Planned | High |
+| 018 | Purchase transaction interface | In Review | High |
 | 019 | Merchant and terminal management screens | Planned | Medium |
 | 020 | Simulated card management screens | Planned | Medium |
 | 021 | Acquirer scenario configuration screens | Planned | Medium |

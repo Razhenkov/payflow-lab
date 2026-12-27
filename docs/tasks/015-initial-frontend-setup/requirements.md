@@ -2,7 +2,7 @@
 # Task 015 – Initial Frontend Setup and Transactions Page
 
 **Task ID:** 015  
-**Status:** In Review  
+**Status:** Completed  
 **Priority:** High  
 **Area:** Frontend  
 **Type:** Feature / Setup

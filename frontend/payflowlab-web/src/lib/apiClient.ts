@@ -56,18 +56,11 @@ async function readProblem(response: Response): Promise<ProblemDetails | null> {
   }
 }
 
-/**
- * GET a JSON resource from the API. The response type is the backend contract (OpenAPI);
- * it is trusted rather than validated at runtime.
- */
-export async function getJson<T>(path: string, options: { query?: QueryParams; signal?: AbortSignal } = {}): Promise<T> {
+/** Sends a request and throws ApiError for network failures and non-success statuses. */
+async function send(url: string, init: RequestInit): Promise<Response> {
   let response: Response
   try {
-    response = await fetch(buildUrl(path, options.query), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: options.signal,
-    })
+    response = await fetch(url, init)
   } catch (error) {
     // Let cancellations propagate untouched; TanStack Query handles them.
     if (error instanceof DOMException && error.name === 'AbortError') throw error
@@ -79,7 +72,40 @@ export async function getJson<T>(path: string, options: { query?: QueryParams; s
     throw new ApiError('http', response.status, problem, problem?.title ?? `Request failed with status ${response.status}.`)
   }
 
+  return response
+}
+
+/**
+ * GET a JSON resource from the API. The response type is the backend contract (OpenAPI);
+ * it is trusted rather than validated at runtime.
+ */
+export async function getJson<T>(path: string, options: { query?: QueryParams; signal?: AbortSignal } = {}): Promise<T> {
+  const response = await send(buildUrl(path, options.query), {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    signal: options.signal,
+  })
+
   return (await response.json()) as T
+}
+
+/**
+ * POST a JSON body and read a JSON response. Returns the response too, for callers that need its headers.
+ * The response type is the backend contract (OpenAPI); it is trusted rather than validated at runtime.
+ */
+export async function postJson<TResult>(
+  path: string,
+  body: unknown,
+  options: { headers?: Record<string, string>; signal?: AbortSignal } = {},
+): Promise<{ data: TResult; response: Response }> {
+  const response = await send(buildUrl(path), {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...options.headers },
+    body: JSON.stringify(body),
+    signal: options.signal,
+  })
+
+  return { data: (await response.json()) as TResult, response }
 }
 
 /** A short, user-facing explanation of an error. Never includes stack traces or raw exception text. */
@@ -93,6 +119,9 @@ export function describeError(error: unknown): string {
     }
     if (error.status === 404) {
       return 'The requested data was not found.'
+    }
+    if (error.status === 409) {
+      return 'The request conflicts with an earlier one.'
     }
     if (error.status !== null && error.status >= 500) {
       return 'The PayFlow Lab API reported an internal error. Try again in a moment.'
