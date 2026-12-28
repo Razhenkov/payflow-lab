@@ -2,7 +2,7 @@
 # Task 018 – Purchase Transaction Interface (Simulated Checkout)
 
 **Task ID:** 018  
-**Status:** In Review  
+**Status:** Completed  
 **Priority:** High  
 **Area:** Frontend  
 **Type:** Feature

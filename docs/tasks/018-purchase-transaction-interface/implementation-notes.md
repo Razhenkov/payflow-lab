@@ -2,7 +2,7 @@
 # Implementation Notes — Task 018: Purchase Transaction Interface (Simulated Checkout)
 
 **Task ID:** 018
-**Status:** In Review
+**Status:** Completed
 **Implemented:** 2026-12-19
 **Branch:** `feature/frontend-purchase` (from `main` after #8)
 
