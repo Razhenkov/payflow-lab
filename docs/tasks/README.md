@@ -43,7 +43,7 @@ Each task has its own numbered directory and follows a consistent development wo
 
 | ID | Task | Status | Priority |
 |---|---|---|---|
-| 005 | Merchant management | Planned | High |
+| 005 | Merchant management (Merchants module) | Approved | High |
 | 006 | POS terminal management | Planned | High |
 | 007 | Simulated card management | Planned | High |
 | 008 | Acquirer simulator | Planned | High |
@@ -66,7 +66,7 @@ Each task has its own numbered directory and follows a consistent development wo
 | 015 | Initial frontend setup and transactions page | Completed | High |
 | 016 | Application layout and navigation | Planned | High |
 | 017 | Dashboard and transaction overview | Planned | High |
-| 018 | Purchase transaction interface | In Review | High |
+| 018 | Purchase transaction interface | Completed | High |
 | 019 | Merchant and terminal management screens | Planned | Medium |
 | 020 | Simulated card management screens | Planned | Medium |
 | 021 | Acquirer scenario configuration screens | Planned | Medium |
@@ -81,6 +81,13 @@ Each task has its own numbered directory and follows a consistent development wo
 | 025 | Docker Compose development environment | Completed | High |
 | 026 | Logging and monitoring | Planned | Medium |
 | 027 | API and developer documentation | Planned | Medium |
+
+### Security
+
+| ID | Task | Status | Priority |
+|---|---|---|---|
+| 028 | Merchant API authentication (OpenIddict, JWT) | Approved | High |
+| 029 | Web app user login (human users, OpenIddict authorization code + PKCE) | Planned | Medium |
 
 ---
 
