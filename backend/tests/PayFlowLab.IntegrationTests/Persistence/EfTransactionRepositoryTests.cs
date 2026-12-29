@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 using PayFlowLab.Infrastructure.Transactions;
 using PayFlowLab.IntegrationTests.Infrastructure;

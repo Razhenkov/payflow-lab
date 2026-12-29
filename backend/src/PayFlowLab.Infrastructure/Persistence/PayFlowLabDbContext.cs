@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PayFlowLab.Domain.Merchants;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.Infrastructure.Persistence;
@@ -11,6 +12,8 @@ public class PayFlowLabDbContext : DbContext
     }
 
     public DbSet<Transaction> Transactions => Set<Transaction>();
+
+    public DbSet<Merchant> Merchants => Set<Merchant>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

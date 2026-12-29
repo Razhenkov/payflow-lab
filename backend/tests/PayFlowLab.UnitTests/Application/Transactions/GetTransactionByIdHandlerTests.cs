@@ -1,5 +1,6 @@
 using PayFlowLab.Application.Common;
 using PayFlowLab.Application.Transactions.GetTransactionById;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 using PayFlowLab.UnitTests.TestDoubles;
 

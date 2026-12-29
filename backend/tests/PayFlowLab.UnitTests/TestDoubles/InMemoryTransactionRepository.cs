@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.Abstractions;
 using PayFlowLab.Application.Transactions.ListTransactions;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.UnitTests.TestDoubles;
@@ -61,6 +62,21 @@ public sealed class InMemoryTransactionRepository : ITransactionRepository
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(_transactions.GetValueOrDefault(id));
+    }
+
+    /// <summary>Every stored transaction.</summary>
+    public IReadOnlyCollection<Transaction> All => _transactions.Values.ToArray();
+
+    public Task<Transaction?> FindByIdempotencyKeyAsync(
+        string merchantId,
+        string idempotencyKey,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(
+            _idempotencyIndex.TryGetValue((merchantId, idempotencyKey), out var id)
+                ? _transactions.GetValueOrDefault(id)
+                : null);
     }
 
     /// <summary>The criteria most recently passed to <see cref="ListAsync"/>; null if never called.</summary>

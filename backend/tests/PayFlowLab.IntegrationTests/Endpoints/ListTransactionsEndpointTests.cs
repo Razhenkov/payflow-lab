@@ -4,20 +4,25 @@ using System.Text.Json;
 
 namespace PayFlowLab.IntegrationTests.Endpoints;
 
-public class ListTransactionsEndpointTests : IClassFixture<CustomWebApplicationFactory>
+public class ListTransactionsEndpointTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLifetime
 {
     // Fictional, Luhn-valid, simulator BIN 999999 (see appsettings.json).
     private const string SimulatorPan = "9999991234567893";
 
     private readonly HttpClient _client;
 
-    // Shared database: each test uses its own merchant (a GUID) and filters by it.
-    private readonly string _merchantId = Guid.NewGuid().ToString();
+    // Shared database: each test creates its own merchant and filters by it.
+    private string _merchantId = string.Empty;
 
     public ListTransactionsEndpointTests(CustomWebApplicationFactory factory)
     {
         _client = factory.CreateClient();
     }
+
+    public async Task InitializeAsync() =>
+        _merchantId = (await MerchantEndpointsTests.CreateMerchantAsync(_client)).ToString();
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     private async Task<Guid> CreatePurchaseAsync(decimal amount, string currency = "EUR")
     {

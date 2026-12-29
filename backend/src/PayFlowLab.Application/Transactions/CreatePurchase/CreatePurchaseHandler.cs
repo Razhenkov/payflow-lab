@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using PayFlowLab.Application.Common;
+using PayFlowLab.Application.Merchants.Contracts;
 using PayFlowLab.Application.Transactions.Abstractions;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.Application.Transactions.CreatePurchase;
@@ -19,6 +21,7 @@ public sealed class CreatePurchaseHandler : ICreatePurchaseHandler
 {
     private readonly ITransactionRepository _repository;
     private readonly IAcquirerGateway _gateway;
+    private readonly IMerchantDirectory _merchantDirectory;
     private readonly CreatePurchaseValidator _validator;
     private readonly TransactionProcessingOptions _options;
     private readonly TimeProvider _timeProvider;
@@ -26,12 +29,14 @@ public sealed class CreatePurchaseHandler : ICreatePurchaseHandler
     public CreatePurchaseHandler(
         ITransactionRepository repository,
         IAcquirerGateway gateway,
+        IMerchantDirectory merchantDirectory,
         CreatePurchaseValidator validator,
         TransactionProcessingOptions options,
         TimeProvider timeProvider)
     {
         _repository = repository;
         _gateway = gateway;
+        _merchantDirectory = merchantDirectory;
         _validator = validator;
         _options = options;
         _timeProvider = timeProvider;
@@ -58,6 +63,24 @@ public sealed class CreatePurchaseHandler : ICreatePurchaseHandler
         var fingerprint = ComputeFingerprint(
             command.MerchantId!, command.TerminalId!, money, maskedPan, merchantReference);
 
+        var merchantError = await CheckMerchantAsync(command.MerchantId!, cancellationToken);
+        if (merchantError is not null)
+        {
+            // A replay of a purchase that already succeeded still returns it, even if the merchant has
+            // been suspended since. Looked up only on this path, so the normal flow stays one query.
+            if (command.IdempotencyKey is not null)
+            {
+                var earlier = await _repository.FindByIdempotencyKeyAsync(
+                    command.MerchantId!, command.IdempotencyKey, cancellationToken);
+                if (earlier is not null)
+                {
+                    return ReplayOrConflict(earlier, fingerprint);
+                }
+            }
+
+            return merchantError;
+        }
+
         var transaction = Transaction.CreatePurchase(
             command.MerchantId!,
             command.TerminalId!,
@@ -71,19 +94,40 @@ public sealed class CreatePurchaseHandler : ICreatePurchaseHandler
         var existing = await _repository.AddOrGetExistingAsync(transaction, cancellationToken);
         if (existing is not null)
         {
-            if (existing.RequestFingerprint != fingerprint)
-            {
-                return Error.Conflict(
-                    "idempotency_key_conflict",
-                    "The idempotency key has already been used with a different request.");
-            }
-
-            return new CreatePurchaseResult(TransactionDto.FromDomain(existing), WasReplayed: true);
+            return ReplayOrConflict(existing, fingerprint);
         }
 
         await AuthorizeAsync(transaction, cancellationToken);
 
         return new CreatePurchaseResult(TransactionDto.FromDomain(transaction), WasReplayed: false);
+    }
+
+    private async Task<Error?> CheckMerchantAsync(string merchantId, CancellationToken cancellationToken)
+    {
+        var merchant = await _merchantDirectory.FindAsync(merchantId, cancellationToken);
+
+        if (merchant is null)
+        {
+            return Error.Unprocessable(
+                "merchant_not_found", "merchantId", $"Merchant '{merchantId}' does not exist.");
+        }
+
+        return merchant.IsActive
+            ? null
+            : Error.Unprocessable(
+                "merchant_suspended", "merchantId", $"Merchant '{merchantId}' is suspended.");
+    }
+
+    private static Result<CreatePurchaseResult> ReplayOrConflict(Transaction existing, string fingerprint)
+    {
+        if (existing.RequestFingerprint != fingerprint)
+        {
+            return Error.Conflict(
+                "idempotency_key_conflict",
+                "The idempotency key has already been used with a different request.");
+        }
+
+        return new CreatePurchaseResult(TransactionDto.FromDomain(existing), WasReplayed: true);
     }
 
     private async Task AuthorizeAsync(Transaction transaction, CancellationToken cancellationToken)

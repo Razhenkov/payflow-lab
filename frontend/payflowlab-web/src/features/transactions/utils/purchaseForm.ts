@@ -7,6 +7,9 @@ export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number]
 
 export const CUSTOM_CARD = 'custom'
 
+/** Fixed ID of the fictional merchant the API seeds in Development. */
+export const DEV_SEED_MERCHANT_ID = '11111111-1111-7111-8111-111111111111'
+
 const IDENTIFIER_PATTERN = /^[A-Za-z0-9_-]{1,36}$/
 const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/
 const MAX_AMOUNT = 999_999.99
@@ -29,7 +32,8 @@ export type PurchaseFormErrors = Partial<Record<PurchaseFormField, string>>
 
 export function defaultPurchaseFormValues(): PurchaseFormValues {
   return {
-    merchantId: 'MERCHANT-001',
+    // The merchant the API seeds in Development ("Simulated Coffee Shop").
+    merchantId: DEV_SEED_MERCHANT_ID,
     terminalId: 'TERM-001',
     amount: '',
     currency: 'EUR',

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 
 namespace PayFlowLab.Infrastructure.Persistence.Configurations;

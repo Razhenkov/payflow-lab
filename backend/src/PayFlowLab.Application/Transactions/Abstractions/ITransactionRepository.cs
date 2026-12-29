@@ -16,6 +16,12 @@ public interface ITransactionRepository
 
     Task<Transaction?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>The merchant's transaction with this idempotency key, or null. Read-only.</summary>
+    Task<Transaction?> FindByIdempotencyKeyAsync(
+        string merchantId,
+        string idempotencyKey,
+        CancellationToken cancellationToken);
+
     /// <summary>
     /// Returns up to <paramref name="limit"/> summaries matching the criteria, in the criteria's sort order
     /// with the ID as tie-breaker, starting after <see cref="TransactionListCriteria.After"/> when set.

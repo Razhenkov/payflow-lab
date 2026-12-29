@@ -1,6 +1,4 @@
-using PayFlowLab.Domain.Common;
-
-namespace PayFlowLab.Domain.Transactions;
+namespace PayFlowLab.Domain.Common;
 
 /// <summary>
 /// ISO 4217 alphabetic currency code from the set supported by the simulator.

@@ -12,7 +12,7 @@ function transaction(overrides: Partial<TransactionDetails> = {}): TransactionDe
     processingOutcome: 'Completed',
     amount: 25.5,
     currency: 'EUR',
-    merchantId: 'MERCHANT-001',
+    merchantId: '11111111-1111-7111-8111-111111111111',
     terminalId: 'TERM-001',
     maskedPan: '999999******7893',
     merchantReference: null,
@@ -80,7 +80,7 @@ describe('SimulatePurchasePage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Simulate a purchase' })).toBeInTheDocument()
     expect(screen.getByText(/never enter a real card number/i)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /merchant id/i })).toHaveValue('MERCHANT-001')
+    expect(screen.getByRole('textbox', { name: /merchant id/i })).toHaveValue('11111111-1111-7111-8111-111111111111')
     expect(screen.getByRole('textbox', { name: /terminal id/i })).toHaveValue('TERM-001')
     expect(screen.getByRole('combobox', { name: /simulator card/i })).toHaveTextContent('999999******7893')
     expect(screen.queryByLabelText(/cvv|cvc|expiry|expiration|pin|cardholder/i)).not.toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('SimulatePurchasePage', () => {
     expect(requests[0]?.url).toBe('/api/transactions/purchases')
     expect(requests[0]?.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/)
     expect(requests[0]?.body).toEqual({
-      merchantId: 'MERCHANT-001',
+      merchantId: '11111111-1111-7111-8111-111111111111',
       terminalId: 'TERM-001',
       amount: 25.5,
       currency: 'EUR',
@@ -183,6 +183,36 @@ describe('SimulatePurchasePage', () => {
     expect(await screen.findByText('Amount must not exceed 999999.99.')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Key is invalid.')
     expect(screen.getByRole('textbox', { name: /amount/i })).toHaveValue('25.50')
+  })
+
+  it('shows a 422 merchant error under the Merchant ID field and uses a new key for the next attempt', async () => {
+    const user = userEvent.setup()
+    const requests = mockApi(
+      () =>
+        Response.json(
+          {
+            title: "Merchant '11111111-1111-7111-8111-111111111111' is suspended.",
+            status: 422,
+            errors: { merchantId: ["Merchant '11111111-1111-7111-8111-111111111111' is suspended."] },
+          },
+          { status: 422 },
+        ),
+      created(transaction()),
+    )
+    renderRoute('/transactions/new')
+
+    await fillAmount(user, '25.50')
+    await user.click(submitButton())
+
+    const merchantField = screen.getByRole('textbox', { name: /merchant id/i })
+    expect(await screen.findByText(/is suspended/)).toBeInTheDocument()
+    expect(merchantField).toHaveAccessibleDescription(/is suspended/)
+    expect(merchantField).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await user.click(submitButton())
+    await screen.findByRole('region', { name: 'Simulation result' })
+    expect(requests[1]?.idempotencyKey).not.toBe(requests[0]?.idempotencyKey)
   })
 
   it('retries a failed request with the same idempotency key', async () => {

@@ -65,7 +65,7 @@ describe('validatePurchaseForm', () => {
 describe('toCreatePurchaseRequest', () => {
   it('maps a predefined card to its number and omits an empty reference', () => {
     expect(toCreatePurchaseRequest(values({ merchantReference: '  ' }))).toEqual({
-      merchantId: 'MERCHANT-001',
+      merchantId: '11111111-1111-7111-8111-111111111111',
       terminalId: 'TERM-001',
       amount: 25.5,
       currency: 'EUR',

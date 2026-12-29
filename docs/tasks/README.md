@@ -43,7 +43,7 @@ Each task has its own numbered directory and follows a consistent development wo
 
 | ID | Task | Status | Priority |
 |---|---|---|---|
-| 005 | Merchant management (Merchants module) | Approved | High |
+| 005 | Merchant management (Merchants module) | In Review | High |
 | 006 | POS terminal management | Planned | High |
 | 007 | Simulated card management | Planned | High |
 | 008 | Acquirer simulator | Planned | High |
