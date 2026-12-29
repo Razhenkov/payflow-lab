@@ -59,10 +59,11 @@ export function SimulatePurchasePage() {
       {
         onSuccess: () => idempotency.renew(),
         onError: (error) => {
-          if (error instanceof ApiError && error.status === 400 && error.problem?.errors) {
+          if (error instanceof ApiError && (error.status === 400 || error.status === 422) && error.problem?.errors) {
             const { fieldErrors, otherErrors } = mapApiFieldErrors(error.problem.errors, values)
             setErrors(fieldErrors)
-            // The request was rejected, so nothing was created: a corrected resubmit gets a new key.
+            // 400 (invalid) or 422 (e.g. unknown or suspended merchant): nothing was created, so a corrected
+            // resubmit gets a new key.
             idempotency.renew()
             if (otherErrors.length > 0) setProblem({ kind: 'validation', messages: otherErrors })
           } else if (error instanceof ApiError && error.status === 409) {

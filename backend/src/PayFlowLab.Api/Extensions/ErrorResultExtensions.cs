@@ -17,6 +17,12 @@ public static class ErrorResultExtensions
         ErrorType.NotFound => Problem(StatusCodes.Status404NotFound, "Resource not found.", error),
         ErrorType.Conflict => Problem(StatusCodes.Status409Conflict, "Conflict.", error),
 
+        ErrorType.Unprocessable => Results.ValidationProblem(
+            error.FieldErrors?.ToDictionary() ?? [],
+            statusCode: StatusCodes.Status422UnprocessableEntity,
+            title: error.Message,
+            extensions: new Dictionary<string, object?> { ["code"] = error.Code }),
+
         _ => throw new ArgumentOutOfRangeException(nameof(error), error.Type, "Unknown error type.")
     };
 

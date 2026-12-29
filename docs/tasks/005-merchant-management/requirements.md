@@ -2,7 +2,7 @@
 # Task 005 – Merchant Management (Merchants Module)
 
 **Task ID:** 005  
-**Status:** Approved (2026-12-29)  
+**Status:** In Review  
 **Priority:** High  
 **Area:** Backend  
 **Type:** Feature + architecture

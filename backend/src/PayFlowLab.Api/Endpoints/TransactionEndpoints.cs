@@ -30,7 +30,8 @@ public static class TransactionEndpoints
                 "declined, failed and timed-out ones; read the 'status' field for the business outcome. The " +
                 $"'{IdempotencyKeyHeader}' header is required (1-64 visible ASCII characters, unique per merchant) " +
                 "so that retries never create duplicate purchases: a replay returns 200 with " +
-                $"'{IdempotentReplayedHeader}: true', and reusing a key with a different payload returns 409.")
+                $"'{IdempotentReplayedHeader}: true', and reusing a key with a different payload returns 409. " +
+                "The merchant must exist and be active, otherwise 422 with an error on 'merchantId'.")
             // The header is validated in the Application layer (consistent ValidationProblemDetails),
             // so it is bound as nullable; document it as required here.
             .AddOpenApiOperationTransformer((operation, _, _) =>
@@ -50,6 +51,7 @@ public static class TransactionEndpoints
             .Produces<TransactionDto>(StatusCodes.Status201Created)
             .Produces<TransactionDto>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
+            .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapGet("/", ListTransactionsAsync)

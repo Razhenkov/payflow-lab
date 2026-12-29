@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using PayFlowLab.Infrastructure.Merchants;
 
 namespace PayFlowLab.IntegrationTests.Endpoints;
 
@@ -19,7 +20,7 @@ public class TransactionEndpointsTests : IClassFixture<CustomWebApplicationFacto
 
     internal static object PurchaseBody(decimal amount = 25.50m, string cardNumber = SimulatorPan) => new
     {
-        merchantId = "MERCH-001",
+        merchantId = DevelopmentMerchantSeeder.CoffeeShopId.ToString(),
         terminalId = "TERM-0001",
         amount,
         currency = "EUR",

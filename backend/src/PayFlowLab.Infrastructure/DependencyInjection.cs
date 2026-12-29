@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PayFlowLab.Application.Merchants.Abstractions;
+using PayFlowLab.Application.Merchants.Contracts;
 using PayFlowLab.Application.Transactions.Abstractions;
 using PayFlowLab.Infrastructure.AcquirerSimulator;
+using PayFlowLab.Infrastructure.Merchants;
 using PayFlowLab.Infrastructure.Persistence;
 using PayFlowLab.Infrastructure.Transactions;
 
@@ -30,6 +33,9 @@ public static class DependencyInjection
 
         services.AddScoped<ITransactionRepository, EfTransactionRepository>();
         services.AddSingleton<IAcquirerGateway, BasicAcquirerSimulator>();
+
+        services.AddScoped<IMerchantRepository, EfMerchantRepository>();
+        services.AddScoped<IMerchantDirectory, MerchantDirectory>();
 
         return services;
     }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.ListTransactions;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 using PayFlowLab.Infrastructure.Persistence;
 using PayFlowLab.Infrastructure.Transactions;

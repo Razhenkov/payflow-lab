@@ -126,6 +126,8 @@ Available endpoints (OpenAPI and Scalar are Development-only):
 | `GET /api/health` | Liveness check. Returns `{ "status": "Healthy" }`. Does not check database connectivity. |
 | `POST /api/transactions/purchases` | Creates and authorizes a simulated purchase, and stores it in PostgreSQL. Returns `201` for every processed transaction (approved, declined, failed, timed out); read `status` for the outcome. **Required** `Idempotency-Key` header (1–64 visible ASCII characters, unique per merchant, enforced by the database); a missing key returns `400`. Use a new key per payment attempt and reuse it only to retry: a replay returns `200` with `Idempotent-Replayed: true`, and the same key with a different payload returns `409`. |
 | `GET /api/transactions/{id}` | Returns a stored simulated transaction with its acquirer response and processing events, or `404`. |
+| `POST /api/merchants`, `GET /api/merchants`, `GET /api/merchants/{merchantId}`, `PUT /api/merchants/{merchantId}` | Create (server-generated GUID), list (cursor paging, `status`, `search`), get and update fictional merchants. |
+| `POST /api/merchants/{merchantId}/suspend`, `.../activate` | Suspend or reactivate a merchant (idempotent). Purchases for unknown or suspended merchants return `422` with an error on `merchantId`. |
 | `GET /openapi/v1.json` | Generated OpenAPI 3.1 document (native `Microsoft.AspNetCore.OpenApi`). |
 | `GET /scalar/v1` | Interactive API reference UI (Scalar). |
 
@@ -135,8 +137,10 @@ Example:
 curl -X POST http://localhost:8080/api/transactions/purchases \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-1" \
-  -d '{"merchantId":"MERCH-001","terminalId":"TERM-0001","amount":25.50,"currency":"EUR","cardNumber":"9999991234567893"}'
+  -d '{"merchantId":"11111111-1111-7111-8111-111111111111","terminalId":"TERM-0001","amount":25.50,"currency":"EUR","cardNumber":"9999991234567893"}'
 ```
+
+The merchant must exist and be active. In Development the API seeds two fictional merchants: `11111111-1111-7111-8111-111111111111` (Simulated Coffee Shop) and `22222222-2222-7222-8222-222222222222` (Simulated Bookstore).
 
 (Port `8080` is the Docker Compose default. When running outside Docker, use the port printed by `dotnet run`.)
 

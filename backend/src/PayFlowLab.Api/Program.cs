@@ -6,6 +6,7 @@ using PayFlowLab.Application;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Infrastructure;
 using PayFlowLab.Infrastructure.AcquirerSimulator;
+using PayFlowLab.Infrastructure.Merchants;
 using PayFlowLab.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
@@ -35,6 +36,7 @@ if (app.Environment.IsDevelopment())
 {
     // Local convenience only. Other environments apply migrations explicitly.
     await app.Services.ApplyDatabaseMigrationsAsync();
+    await app.Services.SeedDevelopmentMerchantsAsync();
 
     app.MapOpenApi();
     app.MapScalarApiReference();
@@ -42,6 +44,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthEndpoints();
 app.MapTransactionEndpoints();
+app.MapMerchantEndpoints();
 
 await app.RunAsync();
 

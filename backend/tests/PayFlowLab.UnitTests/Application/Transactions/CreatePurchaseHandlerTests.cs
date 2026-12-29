@@ -2,6 +2,7 @@ using PayFlowLab.Application.Common;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.Abstractions;
 using PayFlowLab.Application.Transactions.CreatePurchase;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 using PayFlowLab.UnitTests.TestDoubles;
 
@@ -12,6 +13,7 @@ public class CreatePurchaseHandlerTests
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private readonly FakeAcquirerGateway _gateway = new();
+    private readonly FakeMerchantDirectory _merchants = new();
     private readonly InMemoryTransactionRepository _repository = new();
     private readonly FakeTimeProvider _time = new();
     private readonly CreatePurchaseHandler _handler;
@@ -25,7 +27,7 @@ public class CreatePurchaseHandlerTests
         };
 
         _handler = new CreatePurchaseHandler(
-            _repository, _gateway, new CreatePurchaseValidator(options), options, _time);
+            _repository, _gateway, _merchants, new CreatePurchaseValidator(options), options, _time);
     }
 
     /// <summary>A valid command. Without an explicit key, each call gets a fresh one (a new purchase).</summary>
@@ -44,7 +46,7 @@ public class CreatePurchaseHandlerTests
             SimulatorBinPrefixes = [TestData.SimulatorBin]
         };
         var handler = new CreatePurchaseHandler(
-            _repository, _gateway, new CreatePurchaseValidator(options), options, clock);
+            _repository, _gateway, _merchants, new CreatePurchaseValidator(options), options, clock);
 
         var result = await handler.HandleAsync(Command(), CancellationToken.None);
 
@@ -263,5 +265,84 @@ public class CreatePurchaseHandlerTests
         Assert.False(result.IsSuccess);
         Assert.Equal(ErrorType.Validation, result.Error!.Type);
         Assert.Equal(0, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task UnknownMerchant_IsUnprocessableAndNothingIsCreated()
+    {
+        _merchants.TreatUnknownAsActive = false;
+
+        var result = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Unprocessable, result.Error!.Type);
+        Assert.Equal("merchant_not_found", result.Error.Code);
+        Assert.Equal(["Merchant 'MERCH-001' does not exist."], result.Error.FieldErrors!["merchantId"]);
+        Assert.Equal(0, _gateway.CallCount);
+        Assert.Empty(_repository.All);
+    }
+
+    [Fact]
+    public async Task SuspendedMerchant_IsUnprocessableAndNothingIsCreated()
+    {
+        _merchants.Add("MERCH-001", isActive: false);
+
+        var result = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Unprocessable, result.Error!.Type);
+        Assert.Equal("merchant_suspended", result.Error.Code);
+        Assert.Equal(["Merchant 'MERCH-001' is suspended."], result.Error.FieldErrors!["merchantId"]);
+        Assert.Equal(0, _gateway.CallCount);
+        Assert.Empty(_repository.All);
+    }
+
+    [Fact]
+    public async Task ActiveMerchant_IsProcessedNormally()
+    {
+        _merchants.TreatUnknownAsActive = false;
+        _merchants.Add("MERCH-001", isActive: true);
+
+        var result = await _handler.HandleAsync(Command(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(TransactionStatus.Approved, result.Value.Transaction.Status);
+    }
+
+    [Fact]
+    public async Task Replay_AfterMerchantWasSuspended_ReturnsTheOriginalTransaction()
+    {
+        var original = await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+        _merchants.Add("MERCH-001", isActive: false);
+
+        var replay = await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+
+        Assert.True(replay.IsSuccess);
+        Assert.True(replay.Value.WasReplayed);
+        Assert.Equal(original.Value!.Transaction.Id, replay.Value.Transaction.Id);
+        Assert.Equal(1, _gateway.CallCount);
+    }
+
+    [Fact]
+    public async Task ReusedKeyWithDifferentPayload_AfterMerchantWasSuspended_IsAConflict()
+    {
+        await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+        _merchants.Add("MERCH-001", isActive: false);
+
+        var result = await _handler.HandleAsync(Command("key-1", amount: 99m), CancellationToken.None);
+
+        Assert.Equal(ErrorType.Conflict, result.Error!.Type);
+    }
+
+    [Fact]
+    public async Task NewKey_AfterMerchantWasSuspended_IsUnprocessable()
+    {
+        await _handler.HandleAsync(Command("key-1"), CancellationToken.None);
+        _merchants.Add("MERCH-001", isActive: false);
+
+        var result = await _handler.HandleAsync(Command("key-2"), CancellationToken.None);
+
+        Assert.Equal(ErrorType.Unprocessable, result.Error!.Type);
+        Assert.Equal(1, _gateway.CallCount);
     }
 }

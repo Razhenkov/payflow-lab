@@ -3,6 +3,7 @@ using Npgsql;
 using PayFlowLab.Application.Transactions;
 using PayFlowLab.Application.Transactions.Abstractions;
 using PayFlowLab.Application.Transactions.ListTransactions;
+using PayFlowLab.Domain.Common;
 using PayFlowLab.Domain.Transactions;
 using PayFlowLab.Infrastructure.Persistence;
 using PayFlowLab.Infrastructure.Persistence.Configurations;
@@ -235,7 +236,7 @@ public sealed class EfTransactionRepository : ITransactionRepository
                 nameof(criteria), $"Unsupported sort: {criteria.SortBy} {criteria.SortDirection}.")
         };
 
-    private Task<Transaction?> FindByIdempotencyKeyAsync(
+    public Task<Transaction?> FindByIdempotencyKeyAsync(
         string merchantId,
         string idempotencyKey,
         CancellationToken cancellationToken) =>
